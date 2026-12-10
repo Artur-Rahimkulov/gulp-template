@@ -12,14 +12,20 @@ export const heroTags = () => {
 
   let current = Math.max(tags.findIndex((tag) => tag.classList.contains('is-active')), 0)
 
-  const show = (index) => {
+  // dir: 1 — вперёд, -1 — назад; входящая плашка встаёт на старт (.is-entering) и после reflow выезжает
+  const show = (index, dir) => {
+    root.style.setProperty('--tags-dir', dir)
     tags[current].classList.remove('is-active')
     current = (index + tags.length) % tags.length
-    tags[current].classList.add('is-active')
+    const next = tags[current]
+    next.classList.add('is-entering')
+    void next.offsetWidth
+    next.classList.remove('is-entering')
+    next.classList.add('is-active')
   }
 
-  root.querySelector('[data-hero-tags-prev]')?.addEventListener('click', () => show(current - 1))
-  root.querySelector('[data-hero-tags-next]')?.addEventListener('click', () => show(current + 1))
+  root.querySelector('[data-hero-tags-prev]')?.addEventListener('click', () => show(current - 1, -1))
+  root.querySelector('[data-hero-tags-next]')?.addEventListener('click', () => show(current + 1, 1))
 }
 
 const desktop = window.matchMedia('(min-width: 900px)')

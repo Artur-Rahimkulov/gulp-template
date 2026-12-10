@@ -228,6 +228,12 @@
 			transform-origin: 100% 0;
 		}
 
+		@include vp-mobile {
+			display: grid;
+			align-items: start;
+			justify-items: end;
+		}
+
 		@media (min-width: $vp-desktop) and (max-width: 1799.98px) {
 			--tags-scale: 0.85;
 		}
@@ -386,14 +392,39 @@
 			}
 		}
 
-		// на мобильной видна одна плашка, остальные листаются стрелками
+		// на мобильной видна одна плашка, остальные листаются стрелками:
+		// все лежат в одной ячейке грида (ширина блока не скачет), смена — сдвиг с затуханием
+		// в сторону листания (--tags-dir: 1 — вперёд, -1 — назад, ставит hero-tags.js)
 		@include vp-mobile {
 			position: static;
-			display: none;
+			grid-area: 1 / 1;
 			width: auto !important;
+			opacity: 0;
+			visibility: hidden;
+			transform: translateX(calc(var(--tags-dir, 1) * -3rem));
+			transition:
+				opacity 0.35s ease,
+				transform 0.35s ease,
+				visibility 0s linear 0.35s;
+
+			// стартовая позиция входящей плашки — с противоположной стороны, без анимации
+			&.is-entering {
+				transform: translateX(calc(var(--tags-dir, 1) * 3rem));
+				transition: none;
+			}
 
 			&.is-active {
-				display: block;
+				opacity: 1;
+				visibility: visible;
+				transform: none;
+				transition:
+					opacity 0.35s ease,
+					transform 0.35s ease,
+					visibility 0s;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none !important;
 			}
 
 			.tag-link {
@@ -431,6 +462,11 @@
 
 			&.slider-arrows--skew {
 				gap: 1.4rem;
+			}
+
+			// не даём стрелкам сжиматься, если блок плашек уже их пары
+			.slider-arrow {
+				flex-shrink: 0;
 			}
 
 			// стрелка в макете — 10×9
