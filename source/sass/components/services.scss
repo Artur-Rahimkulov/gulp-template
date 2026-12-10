@@ -704,7 +704,12 @@ $service-tile-small-art: (
 		font-weight: 600;
 	}
 
+	// не доходит до стрелки (top 25.9): при названии в 2 строки под текст остаётся 5 строк, дальше — многоточие
 	&__text {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 5;
 		font-size: 1.4rem;
 		line-height: 2rem;
 		font-weight: 500;
